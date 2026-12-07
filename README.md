@@ -102,7 +102,7 @@ Quote photos stay in private storage and are served only to their owner or an ad
 | `app/Http/Controllers` | Public pages, authentication, account/checkout, and conventional admin CRUD |
 | `app/Policies`, `app/Http/Middleware` | Ownership, active accounts, and admin permissions |
 | `database/migrations` | Catalog, accounts, commerce, histories, and audit tables |
-| `database/seeders/CatalogSeeder.php` | 90 chart albums and three merchandise mockups |
+| `database/seeders/CatalogSeeder.php` | 90 chart albums and three branded merchandise photographs |
 | `resources/views/layouts` | Shared HTML shell |
 | `resources/views/components` | Reusable storefront pieces |
 | `resources/views/pages` | Home, catalog, directory, crate, cart, and information pages |
@@ -148,6 +148,8 @@ The catalog already accepts simple query parameters: `q`, `genre`, `artist`, `la
 Financial calculations use whole IDR integers. Existing product prices remain decimal columns for compatibility; admin input accepts whole rupiah. Transactions and row locks protect checkout, inventory, credit changes, and quote completion. Unique checkout tokens and credit references prevent duplicate orders/credit issuance. USD conversion affects display only. Credit-only payments, cancellations, and refunds are decided on the server.
 
 The seed data in `database/data/albums.json` follows a [May 2026 snapshot of the Rate Your Music chart](https://www.jetpunk.com/user-quizzes/2747014/100-best-albums-of-all-time). Each album includes a short paraphrase of its Wikipedia introduction, up to three genres, an external artwork URL, and a local WebP copy. Where available, an Apple audio preview is included. Prices, stock, grades, and preorder flags are sample store data.
+
+Merchandise uses the branded poster, white studio tee, and canvas tote photos in `public/images/merchandise`. Run `php artisan db:seed --class=CatalogSeeder` to upgrade the original merchandise mockups in an existing database. Existing prices, stock, archived items, and custom artwork are preserved.
 
 Product prices are stored in IDR. The header's IDR/USD selector saves a session preference. Set `STOREFRONT_IDR_PER_USD` to the number of rupiah per US dollar to change the site's fixed conversion rate. The default is 16,000.
 

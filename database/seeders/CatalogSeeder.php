@@ -77,26 +77,42 @@ class CatalogSeeder extends Seeder
     private function seedMerchandise(): void
     {
         foreach ([
-            ['33½ Studio Tee', 'T-shirts', 416000, 9],
-            ['Listening Room Tote', 'Tote bags', 288000, 10],
-            ['Side B Poster', 'Posters', 256000, 11],
+            ['33½ Studio Tee', 'T-shirts', 416000, '33half-studio-tee.png'],
+            ['Listening Room Tote', 'Tote bags', 288000, '33half-record-tote.png'],
+            ['Side B Poster', 'Posters', 256000, '33half-poster.png'],
         ] as [$name, $category, $price, $cover]) {
-            Product::withTrashed()->firstOrCreate(['slug' => Str::slug($name)], [
+            $coverImage = 'images/merchandise/'.$cover;
+            $description = match ($category) {
+                'T-shirts' => 'A white cotton shop tee with the burgundy and red 33½ Records mark across the chest.',
+                'Tote bags' => 'A natural canvas record tote with the 33½ Records mark printed on the front.',
+                default => 'A vintage burgundy and cream record-room print with the 33½ Records mark.',
+            };
+
+            $product = Product::withTrashed()->firstOrCreate(['slug' => Str::slug($name)], [
                 'name' => $name,
-                'description' => match ($category) {
-                    'T-shirts' => 'A charcoal shop tee with the 33½ Records mark across the chest.',
-                    'Tote bags' => 'A roomy record tote with the 33½ Records mark printed on the front.',
-                    default => 'A record-room print with warm paper tones and the 33½ Records mark.',
-                },
+                'description' => $description,
                 'product_type' => 'merchandise',
                 'merch_category' => $category,
                 'price' => $price,
                 'currency' => 'IDR',
                 'stock' => 15,
-                'cover_image' => 'images/demo/cover-'.$cover.'.svg',
-                'is_featured' => $cover === 9,
+                'cover_image' => $coverImage,
+                'is_featured' => $category === 'T-shirts',
                 'is_preorder' => false,
             ]);
+
+            if ($product->trashed()) {
+                continue;
+            }
+
+            // Upgrade the original mockups without replacing custom artwork or resetting inventory.
+            if (! $product->cover_image || str_starts_with($product->cover_image, 'images/demo/')) {
+                $product->cover_image = $coverImage;
+                if ($product->description === 'A charcoal shop tee with the 33½ Records mark across the chest.') {
+                    $product->description = $description;
+                }
+                $product->save();
+            }
         }
     }
 }
