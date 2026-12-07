@@ -53,6 +53,28 @@ Select a screenshot to open it at full size. The original storefront screenshots
 
 For Laravel's development server, set `APP_URL=http://127.0.0.1:8000` and run `php artisan serve`. For live CSS/JS edits, run `npm run dev` in a second terminal. The test suite uses SQLite in memory.
 
+## Railway database updates
+
+Deploying new code and image files does not automatically rerun Laravel seeders against Railway's existing database. Local seeding updates only your local database.
+
+In the Railway **application service** (not the database service), open **Settings → Deploy → Pre-Deploy Command** and include:
+
+```sh
+php artisan migrate --force && php artisan db:seed --class=CatalogSeeder --force
+```
+
+Keep any other required deployment commands already configured. Railway runs this step against the deployed service's database before starting the new version. Migrations apply one-time database changes, and `CatalogSeeder` adds missing catalog items or upgrades the original merchandise artwork without creating development accounts. See [Railway's pre-deploy guide](https://docs.railway.com/deployments/pre-deploy-command).
+
+The `2026_12_08_000001_update_merchandise_images` migration updates the three original merchandise SVG references to the new photographs. It keeps prices, stock, custom artwork, archived products, orders, users, and credits intact. Fresh databases already get the new images through `CatalogSeeder`.
+
+To update the merchandise immediately without another code change, run this inside the deployed application's container using Railway's SSH connection:
+
+```sh
+php artisan db:seed --class=CatalogSeeder --force
+```
+
+Run the command on Railway; running it in your local project does not change production. Do not use `migrate:fresh` on the deployed database, because it drops existing tables.
+
 ## Accounts and admin setup
 
 Set these in your local `.env` before seeding. Choose your own strong passwords; no credentials are committed:
