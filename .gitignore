@@ -31,3 +31,9 @@ yarn-error.log
 # Generated files from local helper scripts.
 __pycache__/
 *.pyc
+
+# Local OpenSSH keys, including the accidentally named key pair.
+/.ssh/
+/id_ed25519
+/id_ed25519.pub
+/AAAAC3NzaC1lZDI1NTE5*
