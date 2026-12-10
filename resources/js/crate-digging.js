@@ -1,4 +1,3 @@
-
 import { preview } from './audio-preview';
 
 function initCarousel(carousel) {
@@ -32,7 +31,7 @@ function initCarousel(carousel) {
 
         previous.disabled = index === 0;
         next.disabled = index === records.length - 1;
-        counter.textContent = (index + 1) + ' / ' + records.length;
+        counter.textContent = index + 1 + ' / ' + records.length;
         announcement.textContent = captions[index].querySelector('h2').textContent;
     }
 
@@ -57,34 +56,48 @@ function initCarousel(carousel) {
         const record = records[Math.max(0, Math.min(index, records.length - 1))];
         scroller.scrollTo({
             left: record.offsetLeft,
-            behavior: animate && !reducedMotion.matches ? 'smooth' : 'instant',
+            behavior: animate && !reducedMotion.matches ? 'smooth' : 'instant'
         });
     }
 
-    scroller.addEventListener('scroll', () => {
-        if (scrollFrame === null) scrollFrame = requestAnimationFrame(updateFromScroll);
-    }, { passive: true });
+    scroller.addEventListener(
+        'scroll',
+        () => {
+            if (scrollFrame === null) scrollFrame = requestAnimationFrame(updateFromScroll);
+        },
+        { passive: true }
+    );
 
-    scroller.addEventListener('wheel', (event) => {
-        if (!event.cancelable || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+    scroller.addEventListener(
+        'wheel',
+        (event) => {
+            if (
+                !event.cancelable ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                Math.abs(event.deltaX) >= Math.abs(event.deltaY)
+            )
+                return;
 
-        const direction = Math.sign(event.deltaY);
-        const target = focusedIndex + direction;
-        if (target < 0 || target >= records.length) return;
+            const direction = Math.sign(event.deltaY);
+            const target = focusedIndex + direction;
+            if (target < 0 || target >= records.length) return;
 
-        // At either end the same gesture can continue scrolling the page.
-        event.preventDefault();
-        const now = performance.now();
-        const factor = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scroller.clientHeight : 1;
-        if (now - lastWheelEvent > 160 || Math.sign(wheelAmount) !== direction) wheelAmount = 0;
-        lastWheelEvent = now;
-        wheelAmount += event.deltaY * factor;
+            // At either end the same gesture can continue scrolling the page.
+            event.preventDefault();
+            const now = performance.now();
+            const factor = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scroller.clientHeight : 1;
+            if (now - lastWheelEvent > 160 || Math.sign(wheelAmount) !== direction) wheelAmount = 0;
+            lastWheelEvent = now;
+            wheelAmount += event.deltaY * factor;
 
-        if (Math.abs(wheelAmount) < 32 || now - lastWheelStep < 230) return;
-        scrollToRecord(target);
-        wheelAmount = 0;
-        lastWheelStep = now;
-    }, { passive: false });
+            if (Math.abs(wheelAmount) < 32 || now - lastWheelStep < 230) return;
+            scrollToRecord(target);
+            wheelAmount = 0;
+            lastWheelStep = now;
+        },
+        { passive: false }
+    );
 
     records.forEach((record, index) => {
         record.addEventListener('click', () => scrollToRecord(index));
@@ -97,7 +110,7 @@ function initCarousel(carousel) {
             ArrowLeft: focusedIndex - 1,
             ArrowRight: focusedIndex + 1,
             Home: 0,
-            End: records.length - 1,
+            End: records.length - 1
         };
         if (event.key in destinations) {
             event.preventDefault();

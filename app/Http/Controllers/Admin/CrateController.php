@@ -15,7 +15,11 @@ class CrateController extends Controller
 {
     public function index(Request $request)
     {
-        $data = $request->validate(['q' => ['nullable', 'string', 'max:120'], 'sort' => ['nullable', 'in:newest,oldest,name,count'], 'contents' => ['nullable', 'in:empty,filled']]);
+        $data = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'sort' => ['nullable', 'in:newest,oldest,name,count'],
+            'contents' => ['nullable', 'in:empty,filled'],
+        ]);
         $crates = Crate::withCount('products');
         if (! empty($data['q'])) {
             $crates->where('name', 'like', '%'.$data['q'].'%');
@@ -80,7 +84,11 @@ class CrateController extends Controller
             'name' => ['required', 'string', 'max:120'], 'slug' => ['required', 'alpha_dash', 'max:160', Rule::unique('crates')->ignore($crate->id)],
             'description' => ['nullable', 'string', 'max:5000'], 'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'], 'remove_cover' => ['boolean'],
-            'product_ids' => ['nullable', 'array', 'max:500'], 'product_ids.*' => ['integer', 'distinct', Rule::exists('products', 'id')->where('product_type', 'vinyl')->whereNull('deleted_at')],
+            'product_ids' => ['nullable', 'array', 'max:500'],
+            'product_ids.*' => [
+                'integer', 'distinct',
+                Rule::exists('products', 'id')->where('product_type', 'vinyl')->whereNull('deleted_at'),
+            ],
         ]);
         $values = collect($data)->only(['name', 'slug', 'description', 'color'])->all();
         $old = $crate->cover_image;

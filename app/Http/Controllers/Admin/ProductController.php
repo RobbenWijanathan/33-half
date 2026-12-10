@@ -18,7 +18,12 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $data = $request->validate(['q' => ['nullable', 'string', 'max:120'], 'sort' => ['nullable', 'in:newest,oldest,name,price,stock'], 'stock' => ['nullable', 'in:low,out'], 'condition' => ['nullable', 'in:new,used']]);
+        $data = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'sort' => ['nullable', 'in:newest,oldest,name,price,stock'],
+            'stock' => ['nullable', 'in:low,out'],
+            'condition' => ['nullable', 'in:new,used'],
+        ]);
         $type = $this->type($request);
         $products = Product::where('product_type', $type)->with(['artists', 'variants']);
         if (! empty($data['q'])) {
@@ -85,7 +90,13 @@ class ProductController extends Controller
 
     private function form(Request $request, Product $product)
     {
-        return view('admin.products.form', ['product' => $product, 'genres' => Genre::orderBy('name')->get(), 'labels' => Label::orderBy('name')->get(), 'type' => $this->type($request), 'base' => $this->base($request)]);
+        return view('admin.products.form', [
+            'product' => $product,
+            'genres' => Genre::orderBy('name')->get(),
+            'labels' => Label::orderBy('name')->get(),
+            'type' => $this->type($request),
+            'base' => $this->base($request),
+        ]);
     }
 
     private function save(ProductRequest $request, Product $product): void

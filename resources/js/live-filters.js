@@ -3,12 +3,15 @@ function restoreFilterFocus(root, previous) {
 
     if (previous instanceof HTMLInputElement || previous instanceof HTMLSelectElement) {
         const controls = root.querySelectorAll('[data-filter-form] [name]');
-        const match = [...controls].find((control) => control.name === previous.name
-            && (control.type !== 'radio' || control.value === previous.value));
+        const match = [...controls].find(
+            (control) =>
+                control.name === previous.name && (control.type !== 'radio' || control.value === previous.value)
+        );
         match?.focus({ preventScroll: true });
     } else if (previous.dataset.filterLink) {
-        root.querySelector('[data-filter-link="' + CSS.escape(previous.dataset.filterLink) + '"]')
-            ?.focus({ preventScroll: true });
+        root.querySelector('[data-filter-link="' + CSS.escape(previous.dataset.filterLink) + '"]')?.focus({
+            preventScroll: true
+        });
     }
 }
 
@@ -30,7 +33,7 @@ export function initLiveFilters(onRefresh) {
         try {
             const response = await fetch(url, {
                 headers: { Accept: 'text/html' },
-                signal: request.signal,
+                signal: request.signal
             });
             if (!response.ok) throw new Error('Could not load the results');
             const page = new DOMParser().parseFromString(await response.text(), 'text/html');
@@ -85,8 +88,17 @@ export function initLiveFilters(onRefresh) {
 
     document.addEventListener('click', (event) => {
         const link = event.target.closest('a[data-filter-link], .pagination a');
-        if (!link || !root.contains(link) || event.defaultPrevented || event.button !== 0
-            || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (
+            !link ||
+            !root.contains(link) ||
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+        )
+            return;
 
         const url = new URL(link.href);
         if (url.origin !== location.origin || url.pathname !== location.pathname) return;

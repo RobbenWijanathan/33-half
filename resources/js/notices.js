@@ -10,10 +10,15 @@ export function showNotice(message, kind = 'success') {
     toast.textContent = message;
     toast.dataset.kind = kind;
     toast.dataset.visible = '';
-    hideTimer = setTimeout(() => {
-        delete toast.dataset.visible;
-        clearTimer = setTimeout(() => { toast.textContent = ''; }, 180);
-    }, kind === 'error' ? 5200 : 3200);
+    hideTimer = setTimeout(
+        () => {
+            delete toast.dataset.visible;
+            clearTimer = setTimeout(() => {
+                toast.textContent = '';
+            }, 180);
+        },
+        kind === 'error' ? 5200 : 3200
+    );
 }
 
 if (toast?.hasAttribute('data-visible')) {

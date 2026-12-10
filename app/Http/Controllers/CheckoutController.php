@@ -25,15 +25,23 @@ class CheckoutController extends Controller
         $token = $request->session()->get('checkout_token', (string) Str::uuid());
         $request->session()->put('checkout_token', $token);
 
-        return view('account.checkout', ['items' => $items, 'subtotal' => $subtotal, 'user' => $request->user(), 'addresses' => $request->user()->addresses()->get(), 'token' => $token]);
+        return view('account.checkout', [
+            'items' => $items,
+            'subtotal' => $subtotal,
+            'user' => $request->user(),
+            'addresses' => $request->user()->addresses()->get(),
+            'token' => $token,
+        ]);
     }
 
     public function store(Request $request)
     {
         $needsAddress = $request->input('fulfillment') === 'delivery' && ! $request->filled('address_id');
         $data = $request->validate([
-            'checkout_token' => ['required', 'uuid'], 'fulfillment' => ['required', Rule::in(['pickup', 'delivery'])],
-            'credit_amount' => ['required', 'integer', 'min:0', 'max:100000000000'], 'address_id' => ['nullable', 'integer'],
+            'checkout_token' => ['required', 'uuid'],
+            'fulfillment' => ['required', Rule::in(['pickup', 'delivery'])],
+            'credit_amount' => ['required', 'integer', 'min:0', 'max:100000000000'],
+            'address_id' => ['nullable', 'integer'],
             'recipient' => [Rule::requiredIf($needsAddress), 'nullable', 'string', 'max:120'],
             'phone' => [Rule::requiredIf($needsAddress), 'nullable', 'string', 'max:30'],
             'street' => [Rule::requiredIf($needsAddress), 'nullable', 'string', 'max:500'],
@@ -70,7 +78,15 @@ class CheckoutController extends Controller
                     throw ValidationException::withMessages(['cart' => $product->name.' has only '.$stockItem->stock.' available. Update your cart.']);
                 }
                 $price = (int) $stockItem->price;
-                $lines[] = ['product_id' => $product->id, 'product_variant_id' => $variant?->id, 'name' => $product->name, 'variant_name' => $variant?->name, 'unit_price' => $price, 'quantity' => $item->quantity, 'total' => $price * $item->quantity];
+                $lines[] = [
+                    'product_id' => $product->id,
+                    'product_variant_id' => $variant?->id,
+                    'name' => $product->name,
+                    'variant_name' => $variant?->name,
+                    'unit_price' => $price,
+                    'quantity' => $item->quantity,
+                    'total' => $price * $item->quantity,
+                ];
                 $subtotal += $price * $item->quantity;
                 $stockItem->decrement('stock', $item->quantity);
             }
@@ -87,15 +103,29 @@ class CheckoutController extends Controller
                 }
             }
             $order = $user->orders()->create([
-                'number' => '33H-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)), 'checkout_token' => $data['checkout_token'],
-                'fulfillment' => $data['fulfillment'], 'subtotal' => $subtotal, 'delivery_fee' => $fee,
-                'credit_applied' => $credit, 'total' => $subtotal + $fee - $credit, 'address_snapshot' => $address,
+                'number' => '33H-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
+                'checkout_token' => $data['checkout_token'],
+                'fulfillment' => $data['fulfillment'],
+                'subtotal' => $subtotal,
+                'delivery_fee' => $fee,
+                'credit_applied' => $credit,
+                'total' => $subtotal + $fee - $credit,
+                'address_snapshot' => $address,
                 'pickup_instructions' => $data['fulfillment'] === 'pickup' ? config('storefront.pickup_location')."\n".config('storefront.pickup_instructions') : null,
                 'payment_status' => $subtotal + $fee === $credit ? 'paid' : 'pending',
             ]);
             $order->items()->createMany($lines);
-            $order->payment()->create(['amount' => $order->total, 'method' => $order->total === 0 ? 'store_credit' : 'manual', 'status' => $order->payment_status, 'verified_at' => $order->total === 0 ? now() : null]);
-            $order->histories()->create(['actor_id' => $user->id, 'status' => 'pending', 'note' => 'Order placed. '.($order->total === 0 ? 'Paid using store credit.' : 'Awaiting manual payment verification.')]);
+            $order->payment()->create([
+                'amount' => $order->total,
+                'method' => $order->total === 0 ? 'store_credit' : 'manual',
+                'status' => $order->payment_status,
+                'verified_at' => $order->total === 0 ? now() : null,
+            ]);
+            $order->histories()->create([
+                'actor_id' => $user->id,
+                'status' => 'pending',
+                'note' => 'Order placed. '.($order->total === 0 ? 'Paid using store credit.' : 'Awaiting manual payment verification.'),
+            ]);
             if ($credit > 0) {
                 $user->changeCredit(-$credit, 'redemption', 'Purchase '.$order->number, 'order-'.$order->id, $user->id, $order->id);
             }

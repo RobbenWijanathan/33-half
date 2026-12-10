@@ -8,7 +8,9 @@ let previewTimer = null;
 
 function markPlaying(element, playing) {
     element?.classList.toggle('is-playing', playing);
-    const button = element?.matches?.('[data-preview-button]') ? element : element?.querySelector?.('[data-preview-button]');
+    const button = element?.matches?.('[data-preview-button]')
+        ? element
+        : element?.querySelector?.('[data-preview-button]');
     button?.setAttribute('aria-pressed', String(playing));
     if (button) button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} preview`);
 }
@@ -53,16 +55,31 @@ async function play(element, url, startTime = 0, { requireInteraction = true } =
     }
 }
 
-window.addEventListener('pointerdown', () => { interacted = true; }, { once: true });
-window.addEventListener('keydown', () => { interacted = true; }, { once: true });
+window.addEventListener(
+    'pointerdown',
+    () => {
+        interacted = true;
+    },
+    { once: true }
+);
+window.addEventListener(
+    'keydown',
+    () => {
+        interacted = true;
+    },
+    { once: true }
+);
 audio.addEventListener('ended', () => stop());
 
 export function initAudioPreviews(root) {
     root.querySelectorAll('[data-preview-card]').forEach((card) => {
         card.addEventListener('mouseenter', () => {
-            if (matchMedia('(hover: hover) and (pointer: fine)').matches) play(card, card.dataset.audioUrl, card.dataset.startTime);
+            if (matchMedia('(hover: hover) and (pointer: fine)').matches)
+                play(card, card.dataset.audioUrl, card.dataset.startTime);
         });
-        card.addEventListener('mouseleave', () => { if (active === card) stop({ fade: true }); });
+        card.addEventListener('mouseleave', () => {
+            if (active === card) stop({ fade: true });
+        });
     });
     root.querySelectorAll('[data-preview-button]').forEach((button) => {
         button.addEventListener('click', () => {

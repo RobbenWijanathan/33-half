@@ -1,4 +1,4 @@
-<section class="hero" style="--hero-image: url('{{ asset('images/design/record-wall.webp') }}')">
+<section class="hero" style="--hero-image: url('{{ asset('images/store/record-wall.webp') }}')">
     <div class="container text-center">
         <h1>Second Hand Records<br>You Can Trust</h1>
         <p>Find your next record.</p>

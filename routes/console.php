@@ -2,15 +2,10 @@
 
 use App\Models\AdminAuditLog;
 use App\Models\User;
-use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
-
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
 
 Artisan::command('user:admin {email?}', function () {
     $email = strtolower($this->argument('email') ?: $this->ask('Admin email'));
@@ -29,7 +24,14 @@ Artisan::command('user:admin {email?}', function () {
         $name = $this->ask('Admin name');
         $password = $this->secret('Password (8+ characters, letters and numbers)');
         $confirmation = $this->secret('Confirm password');
-        $validation = Validator::make(['name' => $name, 'password' => $password, 'password_confirmation' => $confirmation], ['name' => ['required', 'string', 'max:120'], 'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()]]);
+        $validation = Validator::make([
+            'name' => $name,
+            'password' => $password,
+            'password_confirmation' => $confirmation,
+        ], [
+            'name' => ['required', 'string', 'max:120'],
+            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+        ]);
         if ($validation->fails()) {
             $this->error($validation->errors()->first());
 

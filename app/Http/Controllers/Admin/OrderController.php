@@ -12,15 +12,24 @@ class OrderController extends Controller
 {
     public function index(Request $request)
     {
-        $data = $request->validate(['q' => ['nullable', 'string', 'max:120'], 'status' => ['nullable', 'string', 'max:30'], 'payment' => ['nullable', 'in:pending,paid,cancelled,refunded'], 'fulfillment' => ['nullable', 'in:pickup,delivery'], 'sort' => ['nullable', 'in:newest,oldest,total,status']]);
+        $data = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'status' => ['nullable', 'string', 'max:30'],
+            'payment' => ['nullable', 'in:pending,paid,cancelled,refunded'],
+            'fulfillment' => ['nullable', 'in:pickup,delivery'],
+            'sort' => ['nullable', 'in:newest,oldest,total,status'],
+        ]);
         $orders = Order::with(['user', 'items']);
         if (! empty($data['q'])) {
             $orders->where(function ($query) use ($data) {
-                $query->where('number', 'like', '%'.$data['q'].'%')->orWhereHas('user', fn ($users) => $users->where('name', 'like', '%'.$data['q'].'%')->orWhere('email', 'like', '%'.$data['q'].'%'));
+                $query->where('number', 'like', '%'.$data['q'].'%')
+                    ->orWhereHas('user', function ($users) use ($data) {
+                        $users->where('name', 'like', '%'.$data['q'].'%')
+                            ->orWhere('email', 'like', '%'.$data['q'].'%');
+                    });
             });
         }
-        foreach (['status', 'fulfillment', 'payment' => 'payment_status'] as $key => $column) {
-            $field = is_int($key) ? $column : $key;
+        foreach (['status' => 'status', 'fulfillment' => 'fulfillment', 'payment' => 'payment_status'] as $field => $column) {
             if (! empty($data[$field])) {
                 $orders->where($column, $data[$field]);
             }
@@ -55,12 +64,20 @@ class OrderController extends Controller
     public function tracking(Request $request, Order $order)
     {
         abort_unless($order->fulfillment === 'delivery', 422);
-        $data = $request->validate(['carrier' => ['required', 'string', 'max:120'], 'tracking_number' => ['required', 'string', 'max:120'], 'tracking_url' => ['nullable', 'url:http,https', 'max:1000']]);
+        $data = $request->validate([
+            'carrier' => ['required', 'string', 'max:120'],
+            'tracking_number' => ['required', 'string', 'max:120'],
+            'tracking_url' => ['nullable', 'url:http,https', 'max:1000'],
+        ]);
         DB::transaction(function () use ($order, $data, $request) {
             $locked = Order::lockForUpdate()->findOrFail($order->id);
             abort_if(in_array($locked->status, ['cancelled', 'refunded']), 422);
             $locked->update($data);
-            $locked->histories()->create(['actor_id' => $request->user()->id, 'status' => $locked->status, 'note' => 'Tracking updated: '.$data['carrier'].' · '.$data['tracking_number']]);
+            $locked->histories()->create([
+                'actor_id' => $request->user()->id,
+                'status' => $locked->status,
+                'note' => 'Tracking updated: '.$data['carrier'].' · '.$data['tracking_number'],
+            ]);
             AdminAuditLog::record('order.tracking', $locked, $data['carrier'].' · '.$data['tracking_number']);
         });
 

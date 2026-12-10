@@ -45,7 +45,7 @@ class Product extends Model
             return asset($cachedCover);
         }
 
-        return asset($this->cover_image ?: 'images/demo/placeholder.svg');
+        return asset($this->cover_image ?: 'images/placeholder.svg');
     }
 
     public function getGenreLineAttribute(): string

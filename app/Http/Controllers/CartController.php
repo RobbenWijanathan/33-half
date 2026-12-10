@@ -47,12 +47,19 @@ class CartController extends Controller
                 return 0;
             }
             $quantity = min($data['quantity'], $variant ? $variant->stock : $product->stock, 99);
-            $quantity > 0 ? $item->update(['quantity' => $quantity]) : $item->delete();
+            if ($quantity > 0) {
+                $item->update(['quantity' => $quantity]);
+            } else {
+                $item->delete();
+            }
 
             return $quantity;
         });
         if ($request->expectsJson()) {
-            return response()->json(['quantity' => $quantity, 'lineTotal' => Money::format((int) ($variant?->price ?? $product->price) * $quantity)] + $this->totals($this->items($request)));
+            return response()->json([
+                'quantity' => $quantity,
+                'lineTotal' => Money::format((int) ($variant?->price ?? $product->price) * $quantity),
+            ] + $this->totals($this->items($request)));
         }
 
         return back()->with('notice', 'Cart updated.');

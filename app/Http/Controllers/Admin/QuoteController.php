@@ -11,11 +11,20 @@ class QuoteController extends Controller
 {
     public function index(Request $request)
     {
-        $data = $request->validate(['q' => ['nullable', 'string', 'max:120'], 'status' => ['nullable', 'string', 'max:30'], 'sort' => ['nullable', 'in:newest,oldest,status,user']]);
+        $data = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'status' => ['nullable', 'string', 'max:30'],
+            'sort' => ['nullable', 'in:newest,oldest,status,user'],
+        ]);
         $quotes = TradeInQuote::with('user');
         if (! empty($data['q'])) {
             $quotes->where(function ($query) use ($data) {
-                $query->where('album', 'like', '%'.$data['q'].'%')->orWhere('artist', 'like', '%'.$data['q'].'%')->orWhereHas('user', fn ($users) => $users->where('name', 'like', '%'.$data['q'].'%')->orWhere('email', 'like', '%'.$data['q'].'%'));
+                $query->where('album', 'like', '%'.$data['q'].'%')
+                    ->orWhere('artist', 'like', '%'.$data['q'].'%')
+                    ->orWhereHas('user', function ($users) use ($data) {
+                        $users->where('name', 'like', '%'.$data['q'].'%')
+                            ->orWhere('email', 'like', '%'.$data['q'].'%');
+                    });
             });
         }
         if (! empty($data['status'])) {

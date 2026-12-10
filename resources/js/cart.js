@@ -23,7 +23,7 @@ if (cart) {
                     const response = await fetch(form.action, {
                         method: 'POST',
                         headers: { Accept: 'application/json' },
-                        body,
+                        body
                     });
 
                     if (!response.ok) throw new Error('Quantity update failed');
@@ -38,9 +38,8 @@ if (cart) {
 
                     row.querySelector('[data-line-total]').textContent = result.lineTotal;
                     document.querySelector('[data-cart-count]').textContent = result.quantityCount;
-                    cart.querySelector('[data-cart-items-count]').textContent = result.itemCount === 1
-                        ? '1 item on your shelf.'
-                        : result.itemCount + ' items on your shelf.';
+                    cart.querySelector('[data-cart-items-count]').textContent =
+                        result.itemCount === 1 ? '1 item on your shelf.' : result.itemCount + ' items on your shelf.';
                     cart.querySelector('[data-cart-subtotal]').textContent = result.subtotal;
                     cart.querySelector('[data-cart-total]').textContent = result.total;
                     showNotice(result.quantity === 0 ? 'An unavailable item was removed.' : 'Cart updated.');

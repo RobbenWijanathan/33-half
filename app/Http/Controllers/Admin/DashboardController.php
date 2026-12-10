@@ -15,8 +15,11 @@ class DashboardController extends Controller
     public function index()
     {
         return view('admin.dashboard', [
-            'users' => User::count(), 'records' => Product::vinyl()->count(), 'merchandise' => Product::merchandise()->count(),
-            'orders' => Order::count(), 'completed' => Order::whereIn('status', ['delivered', 'picked_up'])->count(),
+            'users' => User::count(),
+            'records' => Product::vinyl()->count(),
+            'merchandise' => Product::merchandise()->count(),
+            'orders' => Order::count(),
+            'completed' => Order::whereIn('status', ['delivered', 'picked_up'])->count(),
             'revenue' => Order::where('payment_status', 'paid')->sum('total'),
             'creditSales' => Order::where('payment_status', 'paid')->sum('credit_applied'),
             'pendingQuotes' => TradeInQuote::where('status', 'pending_review')->count(),
@@ -30,7 +33,11 @@ class DashboardController extends Controller
 
     public function audit(Request $request)
     {
-        $data = $request->validate(['q' => ['nullable', 'string', 'max:120'], 'sort' => ['nullable', 'in:newest,oldest'], 'action' => ['nullable', 'string', 'max:60']]);
+        $data = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'sort' => ['nullable', 'in:newest,oldest'],
+            'action' => ['nullable', 'string', 'max:60'],
+        ]);
         $logs = AdminAuditLog::with('actor');
         if (! empty($data['q'])) {
             $logs->where('description', 'like', '%'.$data['q'].'%');
@@ -39,6 +46,11 @@ class DashboardController extends Controller
             $logs->where('action', $data['action']);
         }
 
-        return view('admin.audit', ['logs' => $logs->orderBy('id', ($data['sort'] ?? '') === 'oldest' ? 'asc' : 'desc')->paginate(20)->withQueryString(), 'actions' => AdminAuditLog::distinct()->orderBy('action')->pluck('action')]);
+        $logs->orderBy('id', ($data['sort'] ?? '') === 'oldest' ? 'asc' : 'desc');
+
+        return view('admin.audit', [
+            'logs' => $logs->paginate(20)->withQueryString(),
+            'actions' => AdminAuditLog::distinct()->orderBy('action')->pluck('action'),
+        ]);
     }
 }

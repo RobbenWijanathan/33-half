@@ -74,8 +74,8 @@
                     min="0" max="3600" />
             @else<x-field name="merch_category" label="Category" :value="$product->merch_category" maxlength="100" />
             @endif
-            <label class="form-check mb-2"><input class="form-check-input" name="is_featured" value="1" type="checkbox"
-                    @checked(old('is_featured', $product->is_featured))> <span class="form-check-label">Featured</span></label>
+            <label class="form-check mb-2"><input class="form-check-input" name="is_featured" value="1"
+                    type="checkbox" @checked(old('is_featured', $product->is_featured))> <span class="form-check-label">Featured</span></label>
             <label class="form-check"><input class="form-check-input" name="is_preorder" value="1" type="checkbox"
                     @checked(old('is_preorder', $product->is_preorder))> <span class="form-check-label">Pre-order (stock still limits
                     checkout)</span></label>

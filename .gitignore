@@ -27,6 +27,7 @@ yarn-error.log
 /.codex/
 /33half-*-work/
 /presentation-work/
+/output/
 
 # Generated files from local helper scripts.
 __pycache__/

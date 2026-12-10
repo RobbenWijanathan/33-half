@@ -32,7 +32,8 @@
     <div class="account-panel mb-4">
         @foreach (['subtotal' => 'Subtotal', 'delivery_fee' => 'Delivery fee', 'credit_applied' => 'Credit applied', 'total' => 'Manual payment amount'] as $field => $label)
             <p class="d-flex justify-content-between">
-                <span>{{ $label }}</span><strong>{{ \App\Support\Money::format($order->$field) }}</strong></p>
+                <span>{{ $label }}</span><strong>{{ \App\Support\Money::format($order->$field) }}</strong>
+            </p>
         @endforeach
         @if ($order->fulfillment === 'delivery')
             <address class="mb-0">{{ $order->address_snapshot['recipient'] }} ·

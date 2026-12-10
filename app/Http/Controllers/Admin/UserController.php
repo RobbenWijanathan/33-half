@@ -15,7 +15,12 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $data = $request->validate(['q' => ['nullable', 'string', 'max:120'], 'role' => ['nullable', 'in:user,admin'], 'active' => ['nullable', 'in:0,1'], 'sort' => ['nullable', 'in:newest,oldest,name,credit']]);
+        $data = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'role' => ['nullable', 'in:user,admin'],
+            'active' => ['nullable', 'in:0,1'],
+            'sort' => ['nullable', 'in:newest,oldest,name,credit'],
+        ]);
         $users = User::withCount(['orders', 'quotes']);
         if (! empty($data['q'])) {
             $users->where(function ($query) use ($data) {

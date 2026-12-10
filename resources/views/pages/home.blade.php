@@ -13,7 +13,8 @@
         <div class="container">
             <div class="row align-items-center">
                 <div class="col-md-6">
-                    <img src="{{ asset('images/design/record-shopping.webp') }}" alt="Browsing the record store shelves" loading="lazy">
+                    <img src="{{ asset('images/store/record-shopping.webp') }}" alt="Browsing the record store shelves"
+                        loading="lazy">
                 </div>
                 <div class="col-md-6 py-4">
                     <h2>About Us</h2>

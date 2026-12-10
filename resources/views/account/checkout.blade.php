@@ -45,7 +45,8 @@
                     @endforeach
                     <hr>
                     <p class="d-flex justify-content-between">
-                        <span>Subtotal</span><strong>{{ \App\Support\Money::format($subtotal) }}</strong></p>
+                        <span>Subtotal</span><strong>{{ \App\Support\Money::format($subtotal) }}</strong>
+                    </p>
                     <p class="d-flex justify-content-between"><span>Delivery</span><strong
                             data-delivery-total>{{ \App\Support\Money::format(0) }}</strong></p>
                     <x-field name="credit_amount" label="Apply credit (whole IDR)" type="number" :value="0"

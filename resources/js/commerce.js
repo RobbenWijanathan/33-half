@@ -4,15 +4,18 @@ if (checkout) {
     const credit = checkout.elements.credit_amount;
     const balance = Number(checkout.dataset.balance);
     const subtotal = Number(checkout.dataset.subtotal);
-    const money = (amount) => checkout.dataset.currency === 'USD'
-        ? '$' + (amount / Number(checkout.dataset.rate)).toFixed(2)
-        : 'Rp ' + Math.round(amount).toLocaleString('id-ID');
+    const money = (amount) =>
+        checkout.dataset.currency === 'USD'
+            ? '$' + (amount / Number(checkout.dataset.rate)).toFixed(2)
+            : 'Rp ' + Math.round(amount).toLocaleString('id-ID');
 
     function updateSummary() {
         const delivery = checkout.elements.fulfillment.value === 'delivery';
         const fee = delivery ? Number(checkout.dataset.fee) : 0;
         fields.hidden = !delivery;
-        fields.querySelectorAll('input').forEach((input) => { input.required = delivery; });
+        fields.querySelectorAll('input').forEach((input) => {
+            input.required = delivery;
+        });
         credit.max = Math.min(balance, subtotal + fee);
         const applied = Math.min(Math.max(0, Number(credit.value) || 0), Number(credit.max));
         checkout.querySelector('[data-delivery-total]').textContent = money(fee);
@@ -25,11 +28,17 @@ if (checkout) {
     function fillAddress() {
         const address = saved.selectedOptions[0].dataset.address;
         if (address) {
-            Object.entries(JSON.parse(address)).forEach(([name, value]) => { checkout.elements[name].value = value; });
+            Object.entries(JSON.parse(address)).forEach(([name, value]) => {
+                checkout.elements[name].value = value;
+            });
         }
     }
     saved.addEventListener('change', fillAddress);
-    fields.querySelectorAll('input').forEach((input) => input.addEventListener('input', () => { saved.value = ''; }));
+    fields.querySelectorAll('input').forEach((input) =>
+        input.addEventListener('input', () => {
+            saved.value = '';
+        })
+    );
     checkout.addEventListener('input', updateSummary);
     checkout.addEventListener('change', updateSummary);
     fillAddress();
@@ -43,7 +52,10 @@ document.querySelectorAll('[data-product-variant]').forEach((select) => {
         if (!option) return;
         const form = select.form;
         form.elements.quantity.max = Math.max(1, Number(option.dataset.stock));
-        form.elements.quantity.value = Math.min(Number(form.elements.quantity.value), Number(form.elements.quantity.max));
+        form.elements.quantity.value = Math.min(
+            Number(form.elements.quantity.value),
+            Number(form.elements.quantity.max)
+        );
         const price = form.closest('.detail-info')?.querySelector('.detail-price');
         if (price) price.textContent = option.dataset.price;
     }
@@ -79,14 +91,17 @@ document.querySelectorAll('[data-image-preview]').forEach((input) => {
         urls.forEach((url) => URL.revokeObjectURL(url));
         urls = [];
         preview.replaceChildren();
-        [...input.files].slice(0, 6).filter((file) => file.type.startsWith('image/')).forEach((file) => {
-            const image = document.createElement('img');
-            image.src = URL.createObjectURL(file);
-            urls.push(image.src);
-            image.alt = 'Selected upload: ' + file.name;
-            image.className = 'upload-preview';
-            preview.append(image);
-        });
+        [...input.files]
+            .slice(0, 6)
+            .filter((file) => file.type.startsWith('image/'))
+            .forEach((file) => {
+                const image = document.createElement('img');
+                image.src = URL.createObjectURL(file);
+                urls.push(image.src);
+                image.alt = 'Selected upload: ' + file.name;
+                image.className = 'upload-preview';
+                preview.append(image);
+            });
     });
 });
 
@@ -99,7 +114,8 @@ document.querySelector('[data-add-variant]')?.addEventListener('click', () => {
         input.name = input.name.replace(/variants\[\d+\]/, 'variants[' + index + ']');
         input.value = input.type === 'checkbox' ? '1' : '';
         input.checked = false;
-        if (input.hasAttribute('aria-label')) input.setAttribute('aria-label', input.getAttribute('aria-label').replace(/\d+$/, String(index + 1)));
+        if (input.hasAttribute('aria-label'))
+            input.setAttribute('aria-label', input.getAttribute('aria-label').replace(/\d+$/, String(index + 1)));
     });
     rows.append(row);
     row.querySelector('input:not([type="hidden"])').focus();
@@ -107,7 +123,9 @@ document.querySelector('[data-add-variant]')?.addEventListener('click', () => {
 
 document.querySelector('[data-checklist-search]')?.addEventListener('input', (event) => {
     const search = event.target.value.toLowerCase();
-    document.querySelectorAll('[data-checklist] label').forEach((label) => { label.hidden = !label.textContent.toLowerCase().includes(search); });
+    document.querySelectorAll('[data-checklist] label').forEach((label) => {
+        label.hidden = !label.textContent.toLowerCase().includes(search);
+    });
 });
 
 document.querySelectorAll('form').forEach((form) => {
